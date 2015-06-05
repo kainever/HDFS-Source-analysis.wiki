@@ -46,9 +46,9 @@
 * 对象间的关系：
  DistributedFileSystem ---> DFSClient (RPC Client) ---> ClientProtocol(proxy , namenode)
 * 具体代码分析: -- > 见iteye博客
-* ipc.ProtocolProxy ?
+* ipc.ProtocolProxy -- 这个才是代理类吗?
  a class wraps around a server's proxy, containing a list of its supported methods. A list of methods with a value of null indicates that the client and server have the same protocol.
-
+* ipc 包中RPC , Client ， ProtoBufRpcEngine 
     
 2. 连接的建立：
 3. 服务端接收请求，返回结果：
