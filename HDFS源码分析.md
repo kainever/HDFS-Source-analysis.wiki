@@ -51,6 +51,9 @@
  `a class wraps around a server's proxy, containing a list of its supported methods. A list of methods with a value of null indicates that the client and server have the same protocol.`
 
 * ipc 包中RPC , Client ， ProtoBufRpcEngine 
+   - Client就是实际工作的类,客户端生成的代理对象通过调用这个类的方法,来与服务端交互 , 它里面由两个很重要的内部类，一个是Call,就请求封装成Call对象！为什么要这么做了?这就Vo，这个对象规定了请求，响应，异常，重试次数..
+还有一个就是Connection,要知道这个对象继承自Thread,也就是说他的每个一个对象都是一个线程，这也就说明，每一次的连接都是通过一个单独的线程来完成的，它除了建立与服务端的连接外，还将RPC Call传递给服务端！
+   - 
     
 2. 连接的建立：
 3. 服务端接收请求，返回结果：
@@ -59,7 +62,100 @@
 2. translator类 ： 转换类，方法调用转换成RPC call 
 
 ## HDFS读写操作过程及源码剖析? 
+一次读请求后 nameNode返回给服务端的信息:
+ `locations {
+  fileLength: 4704
+  blocks {
+    b {
+      poolId: "BP-322167713-127.0.1.1-1432377675256"
+      blockId: 1073741882
+      generationStamp: 1058
+      numBytes: 4704
+    }
+    offset: 0
+    locs {
+      id {
+        ipAddr: "192.168.80.100"
+        hostName: "master"
+        datanodeUuid: "a23dd13c-ae99-4b90-9296-6e1942d7cb2c"
+        xferPort: 50010
+        infoPort: 50075
+        ipcPort: 50020
+        infoSecurePort: 0
+      }
+      capacity: 20210962432
+      dfsUsed: 684032
+      remaining: 14954414080
+      blockPoolUsed: 684032
+      lastUpdate: 1433558724275
+      xceiverCount: 1
+      location: "/default-rack"
+      adminState: NORMAL
+      cacheCapacity: 0
+      cacheUsed: 0
+    }
+    corrupt: false
+    blockToken {
+      identifier: ""
+      password: ""
+      kind: ""
+      service: ""
+    }
+    isCached: false
+    storageTypes: DISK
+    storageIDs: "DS-30fbd681-acd1-486a-b2b5-097f50ca996e"
+  }
+  underConstruction: false
+  lastBlock {
+    b {
+      poolId: "BP-322167713-127.0.1.1-1432377675256"
+      blockId: 1073741882
+      generationStamp: 1058
+      numBytes: 4704
+    }
+    offset: 0
+    locs {
+      id {
+        ipAddr: "192.168.80.100"
+        hostName: "master"
+        datanodeUuid: "a23dd13c-ae99-4b90-9296-6e1942d7cb2c"
+        xferPort: 50010
+        infoPort: 50075
+        ipcPort: 50020
+        infoSecurePort: 0
+      }
+      capacity: 20210962432
+      dfsUsed: 684032
+      remaining: 14954414080
+      blockPoolUsed: 684032
+      lastUpdate: 1433558724275
+      xceiverCount: 1
+      location: "/default-rack"
+      adminState: NORMAL
+      cacheCapacity: 0
+      cacheUsed: 0
+    }
+    corrupt: false
+    blockToken {
+      identifier: ""
+      password: ""
+      kind: ""
+      service: ""
+    }
+    isCached: false
+    storageTypes: DISK
+    storageIDs: "DS-30fbd681-acd1-486a-b2b5-097f50ca996e"
+  }
+  isLastBlockComplete: true
+}
+`
+* 读请求过程:
 
+ ![Read](http://www.flyne.org/wp-content/uploads/2015/04/04.-Hadoop-RPC%E6%9C%BA%E5%88%B6%E5%8F%8AHDFS%E6%BA%90%E7%A0%81%E5%88%86%E6%9E%9010505.png)
+
+* 写请求的过程
+
+![write](http://www.flyne.org/wp-content/uploads/2015/04/04.-Hadoop-RPC%E6%9C%BA%E5%88%B6%E5%8F%8AHDFS%E6%BA%90%E7%A0%81%E5%88%86%E6%9E%9012595.png)
 ### 参考文献
 1. [HDFS架构](http://blog.jobbole.com/34244/)
 2. [HDFS架构要点](http://blog.csdn.net/xhh198781/article/details/6882455)
