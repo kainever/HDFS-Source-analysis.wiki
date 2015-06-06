@@ -36,6 +36,7 @@
 可以说，RPC是HDFS最核心的地方，因为你客户端要读数据，就得通过基于ClientProtocol协议的RPC与NameNode通信，生成JDK动态代理对象，然后调用
 相应的方法，不过这里我要一个疑问，客户端是吧方法信息基于网络传递给了服务端，然后服务端通过反射调用相应的方法，将结果返回，传递给客户端?
 现在最疑问的地方就是这个是怎么服务端的实现方法是怎么被调用的?
+
 ### RPC交互图
 ![RPC交互图](http://pic002.cnblogs.com/images/2012/378302/2012022421324074.jpg)
 ### RPCserver端架构图
@@ -47,14 +48,14 @@
  DistributedFileSystem ---> DFSClient (RPC Client) ---> ClientProtocol(proxy , namenode)
 * 具体代码分析: -- > 见iteye博客
 * ipc.ProtocolProxy -- 这个才是代理类吗?
- a class wraps around a server's proxy, containing a list of its supported methods. A list of methods with a value of null indicates that the client and server have the same protocol.
+ `a class wraps around a server's proxy, containing a list of its supported methods. A list of methods with a value of null indicates that the client and server have the same protocol.`
+
 * ipc 包中RPC , Client ， ProtoBufRpcEngine 
     
 2. 连接的建立：
 3. 服务端接收请求，返回结果：
 
-1. 
-   通过HDFS的java api操作是，首先获得FileSystem , 初始话这些对象。其中，proxy对象的生成默认是通过JDK提供的动态代理机制实现的，所以可以重点关注它InvocatinHandler实现类!
+1. 通过HDFS的java api操作是，首先获得FileSystem , 初始话这些对象。其中，proxy对象的生成默认是通过JDK提供的动态代理机制实现的，所以可以重点关注它InvocatinHandler实现类!
 2. translator类 ： 转换类，方法调用转换成RPC call 
 
 ## HDFS读写操作过程及源码剖析? 
